@@ -1,10 +1,15 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+)
 
 const NMAX int = 100
 
-type Tanggal struct{ hari, bulan, tahun int }
+type Tanggal struct {
+	hari, bulan, tahun int
+}
 
 type Kamar struct {
 	nomor, tipe, fasilitas, status string
@@ -20,87 +25,95 @@ type Penghuni struct {
 type tabKamar    [NMAX]Kamar
 type tabPenghuni [NMAX]Penghuni
 
+// ============================================================
+// HELPER INPUT (WAJIB ADA DI HARI 1)
+// ============================================================
+
+/*
+ I.S.: -
+ F.S.: mengembalikan angka bulat antara min..max, input diulang jika tidak valid
+*/
+func bacaAngka(prompt string, min, max int) int {
+	var s string
+	var x, i int
+	var valid bool
+	for !valid {
+		fmt.Print(prompt)
+		_, err := fmt.Scan(&s)
+		if err != nil {
+			os.Exit(0)
+		}
+		x = 0
+		valid = len(s) > 0 && len(s) <= 9
+		for i = 0; valid && i < len(s); i++ {
+			if s[i] < '0' || s[i] > '9' {
+				valid = false
+			} else {
+				x = x*10 + int(s[i]-'0')
+			}
+		}
+		if valid && (x < min || x > max) {
+			valid = false
+		}
+		if !valid {
+			fmt.Printf("Input tidak valid, harus angka %d-%d\n", min, max)
+		}
+	}
+	return x
+}
+
+/*
+ I.S.: -
+ F.S.: mengembalikan satu kata yang diketik pengguna (tanpa spasi)
+*/
+func bacaTeks(prompt string) string {
+	var s string
+	fmt.Print(prompt)
+	fmt.Scan(&s)
+	return s
+}
+
+// ============================================================
+// DATA AWAL
+// ============================================================
+
 /*
  I.S.: T dan nKamar sembarang
  F.S.: T terisi 6 data awal kamar, nKamar = 6
 */
 func isiDataAwalKamar(T *tabKamar, nKamar *int) {
-	T[0].nomor = "K01"
-	T[0].tipe = "Standard"
-	T[0].fasilitas = "Kasur,Lemari,WiFi"
-	T[0].status = "terisi"
-	T[0].harga = 900000
-
-	T[1].nomor = "K02"
-	T[1].tipe = "Standard"
-	T[1].fasilitas = "Kasur,Lemari,WiFi"
-	T[1].status = "tersedia"
-	T[1].harga = 900000
-
-	T[2].nomor = "K03"
-	T[2].tipe = "AC"
-	T[2].fasilitas = "AC,Kasur,Meja,WiFi"
-	T[2].status = "dipesan"
-	T[2].harga = 1350000
-
-	T[3].nomor = "K04"
-	T[3].tipe = "AC"
-	T[3].fasilitas = "AC,Kasur,Meja,WiFi"
-	T[3].status = "terisi"
-	T[3].harga = 1350000
-
-	T[4].nomor = "K05"
-	T[4].tipe = "VIP"
-	T[4].fasilitas = "AC,KamarMandiDalam,TV"
-	T[4].status = "tersedia"
-	T[4].harga = 1850000
-
-	T[5].nomor = "K06"
-	T[5].tipe = "Standard"
-	T[5].fasilitas = "Kasur,Lemari"
-	T[5].status = "tersedia"
-	T[5].harga = 850000
-
+	T[0] = Kamar{"K01", "Standard", "Kasur,Lemari,WiFi", "Terisi", 900000}
+	T[1] = Kamar{"K02", "Standard", "Kasur,Lemari,WiFi", "Tersedia", 900000}
+	T[2] = Kamar{"K03", "AC", "AC,Kasur,Meja,WiFi", "Dipesan", 1350000}
+	T[3] = Kamar{"K04", "AC", "AC,Kasur,Meja,WiFi", "Terisi", 1350000}
+	T[4] = Kamar{"K05", "VIP", "AC,KamarMandiDalam,TV", "Tersedia", 1850000}
+	T[5] = Kamar{"K06", "Standard", "Kasur,Lemari", "Tersedia", 850000}
 	*nKamar = 6
 }
 
-
 /*
-// I.S.: P dan nPenghuni sembarang
-// F.S.: P terisi 2 data awal penghuni, nPenghuni = 2
+ I.S.: P dan nPenghuni sembarang
+ F.S.: P terisi 2 data awal penghuni, nPenghuni = 2
 */
-func isiDataPenghuni(P *tabPenghuni, nPenghuni *int) {
-	P[0].nama = "Raka"
-	P[0].identitas = "32730101"
-	P[0].telepon = "0812345601"
-	P[0].alamat = "Bandung"
-	P[0].nomorKamar = "K01"
-	P[0].tglMasuk.hari = 1
-	P[0].tglMasuk.bulan = 8
-	P[0].tglMasuk.tahun = 2026
-	P[0].lama = 5
-	P[0].total = 900000 * 5
-
-	P[1].nama = "Sinta"
-	P[1].identitas = "32730102"
-	P[1].telepon = "0812345602"
-	P[1].alamat = "Cimahi"
-	P[1].nomorKamar = "K04"
-	P[1].tglMasuk.hari = 15
-	P[1].tglMasuk.bulan = 9
-	P[1].tglMasuk.tahun = 2026
-	P[1].lama = 3
-	P[1].total = 1350000 * 3
-
+func isiDataAwalPenghuni(P *tabPenghuni, nPenghuni *int) {
+	P[0] = Penghuni{"Raka", "32730101", "0812345601", "Bandung", "K01",
+		Tanggal{1, 8, 2026}, 5, 900000 * 5}
+	P[1] = Penghuni{"Sinta", "32730102", "0812345602", "Cimahi", "K04",
+		Tanggal{15, 9, 2026}, 3, 1350000 * 3}
 	*nPenghuni = 2
 }
 
+// ============================================================
+// TAMPIL TABEL
+// ============================================================
+
 /*
- I.S.: T terdefinisi berisi nKamar data kamar, 0 akan menampilkan pesan dalam tabel
- F.S.: Tabel data kamar ditampilkan dan ringkasan jumlah data
+ I.S.: T terdefinisi berisi nKamar data kamar
+ F.S.: Tabel data kamar ditampilkan
 */
 func tampilTabelKamar(T tabKamar, nKamar int) {
 	var i int
+	var w string
 	const garis = "+-----+--------+------------+--------------+--------------------------+------------+"
 
 	fmt.Println()
@@ -114,32 +127,34 @@ func tampilTabelKamar(T tabKamar, nKamar int) {
 		fmt.Printf("| %-86s |\n", "Belum ada data kamar.")
 	} else {
 		for i = 0; i < nKamar; i++ {
-			fmt.Printf("| %-3d | %-6s | %-10s | %12d | %-24s | %-10s |\n",
-				i+1,
-				T[i].nomor,
-				T[i].tipe,
-				T[i].harga,
-				T[i].fasilitas,
-				T[i].status,
-			)
+			// Warna ANSI sesuai status
+			w = "\033[31m" // merah = Terisi
+			if T[i].status == "Tersedia" {
+				w = "\033[32m" // hijau
+			} else if T[i].status == "Dipesan" {
+				w = "\033[33m" // kuning
+			}
+			fmt.Printf("| %-3d | %-6s | %-10s | %12d | %-24s | %s%-10s\033[0m |\n",
+				i+1, T[i].nomor, T[i].tipe, T[i].harga, T[i].fasilitas, w, T[i].status)
 		}
 	}
 
 	fmt.Println(garis)
 	fmt.Printf("Total kamar tercatat: %d\n", nKamar)
 }
+
 /*
-I.S.: P terdefinisi berisi nPenghuni data penghuni, 0 akan menampilkan pesan dalam tabel
-F.S.: Tabel data penghuni tercetak dengan format tanggal DD/MM/YYYY dan ringkasan jumlah data
+ I.S.: P terdefinisi berisi nPenghuni data penghuni
+ F.S.: Tabel data penghuni ditampilkan
 */
 func tampilTabelPenghuni(P tabPenghuni, nPenghuni int) {
 	var i int
-	const garis = "+-----+----------------+--------------+--------------+--------------+--------+------------+------+--------------+"
+	const garis = "+-----+----------------+--------------+--------------+--------------+--------+--------------+------+--------------+"
 
 	fmt.Println()
 	fmt.Println("                              === DAFTAR PENGHUNI KOS ===")
 	fmt.Println(garis)
-	fmt.Printf("| %-3s | %-14s | %-12s | %-12s | %-12s | %-6s | %-10s | %4s | %12s |\n",
+	fmt.Printf("| %-3s | %-14s | %-12s | %-12s | %-12s | %-6s | %-12s | %4s | %12s |\n",
 		"No", "Nama", "Identitas", "Telepon", "Alamat", "Kamar", "Tgl Masuk", "Lama", "Total (Rp)")
 	fmt.Println(garis)
 
@@ -167,44 +182,70 @@ func tampilTabelPenghuni(P tabPenghuni, nPenghuni int) {
 	fmt.Printf("Total penghuni aktif: %d\n", nPenghuni)
 }
 
+// ============================================================
+// MENU
+// ============================================================
 
 func tampilMenu() {
-	fmt.Println("=== SISTEM MANAJEMEN KOS ===")
-	fmt.Println("1. Tambah Kamar")
-	fmt.Println("2. Hapus Kamar")
-	fmt.Println("3. Tampilkan Data")
-	fmt.Println("0. Keluar")
+	fmt.Println("+=================================================+")
+	fmt.Printf("|%12s\033[36m%-37s\033[0m|\n", "", "SISTEM MANAJEMEN KOS")
+	fmt.Println("+=================================================+")
+	fmt.Printf("| %-24s %-22s |\n", "1. Tambah Kamar", "6. Ubah Penghuni")
+	fmt.Printf("| %-24s %-22s |\n", "2. Ubah Kamar", "7. Check-out Penghuni")
+	fmt.Printf("| %-24s %-22s |\n", "3. Hapus Kamar", "8. Cari Data")
+	fmt.Printf("| %-24s %-22s |\n", "4. Pesan/Batal Pesan", "9. Urutkan Kamar")
+	fmt.Printf("| %-24s %-22s |\n", "5. Check-in Penghuni", "10. Tampilkan Data")
+	fmt.Printf("| %-24s %-22s |\n", "", "0. Keluar")
+	fmt.Println("+=================================================+")
 }
+
+// ============================================================
+// MAIN
+// ============================================================
 
 func main() {
 	var K tabKamar
 	var P tabPenghuni
 	var nk, np, pilih int
-	
+
 	isiDataAwalKamar(&K, &nk)
-	isiDataPenghuni(&P, &np)
-	
+	isiDataAwalPenghuni(&P, &np)
+
+	fmt.Println("K O S A N")
+	fmt.Println("Kelola kamar & penghuni")
+
 	pilih = -1
 	for pilih != 0 {
 		fmt.Println()
 		tampilMenu()
-		fmt.Print("Pilih menu: ")
-		fmt.Scan(&pilih)
-		// switch-case dikasih di progres 1.2
-		
+		pilih = bacaAngka("Pilih menu: ", 0, 10)
+
 		switch pilih {
 		case 1:
-			//tambahKamar(&K, &nk)
+			// tambahKamar(&K, &nk)          ← Hari 2 
 		case 2:
-			//hapusKamar(&K, &nk, P, np)
+			// ubahKamar(&K, nk)             ← Hari 2 
 		case 3:
+			// hapusKamar(&K, &nk)           ← Hari 2 
+		case 4:
+			// pesanKamar(&K, nk)            ← Hari 2 
+		case 5:
+			// tambahPenghuni(&K, nk, &P, &np) ← Hari 3
+		case 6:
+			// ubahPenghuni(&P, np, K, nk)   ← Hari 3
+		case 7:
+			// hapusPenghuni(&P, &np, &K, nk) ← Hari 3
+		case 8:
+			// cari(K, nk, P, np)            ← Hari 3 
+		case 9:
+			// urutkan(&K, nk)               ← Hari 4
+		case 10:
 			tampilTabelKamar(K, nk)
 			tampilTabelPenghuni(P, np)
 		case 0:
 			fmt.Println("Terima kasih.")
 		default:
-			fmt.Println("Menu tidak valid. Silakan coba lagi.")
+			fmt.Println("Menu tidak valid.")
 		}
 	}
-	
 }
