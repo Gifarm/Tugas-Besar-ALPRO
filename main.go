@@ -103,6 +103,7 @@ func isiDataAwalPenghuni(P *tabPenghuni, nPenghuni *int) {
 	*nPenghuni = 2
 }
 
+
 // ============================================================
 // TAMPIL TABEL
 // ============================================================
@@ -143,6 +144,66 @@ func tampilTabelKamar(T tabKamar, nKamar int) {
 	fmt.Printf("Total kamar tercatat: %d\n", nKamar)
 }
 
+
+//Sequential Search 
+func seqSearchKamar(T tabKamar, nKamar int, X string) int {
+	var found int = -1
+	var j int = 0
+	for j < nKamar && found == -1 {
+		if T[j].nomor == X {
+			found = j
+		}
+		j = j + 1
+	}
+	return found
+}
+
+
+//function tambah data kamar menggunakan procedure
+func tambahKamar(T *tabKamar, nKamar *int) {
+	var d Kamar
+	if *nKamar >= NMAX {
+		fmt.Println("Data kamar penuh, kapasitas maksimal", NMAX)
+		return
+	}
+
+	d.nomor = bacaTeks("Nomor kamar (contoh K07) : ")
+	if seqSearchKamar(*T, *nKamar, d.nomor) != -1 {
+		fmt.Println("Nomor kamar", d.nomor, "sudah terdaftar, gagal menambah")
+		return
+	}
+
+	d.tipe = bacaTeks("Tipe (Standard/AC/VIP)     : ")
+	d.fasilitas = bacaTeks("Fasilitas (tanpa spasi)      : ")
+	d.harga = bacaAngka("Harga per bulan (Rp)         : ", 1, 100000000)
+	d.status = "Tersedia"
+
+	(*T)[*nKamar] = d
+	*nKamar = *nKamar + 1
+	fmt.Println("Kamar", d.nomor, "berhasil ditambahkan")
+}
+
+//function ubah data kamar menggunakan procedure
+func ubahKamar(T *tabKamar, nKamar int) {
+	var nomor string
+	var idx int
+	nomor = bacaTeks("Nomor kamar yang diubah : ")
+	idx = seqSearchKamar(*T, nKamar, nomor)
+
+	if idx == -1 {
+		fmt.Println("Kamar dengan nomor", nomor, "tidak ditemukan")
+		return
+	}
+
+	// Tampilkan data lama biar user tau dia ngubah apa
+	fmt.Println("Data lama:", T[idx].tipe, "-", T[idx].harga, "-", T[idx].fasilitas)
+
+	T[idx].tipe = bacaTeks("Tipe baru                  : ")
+	T[idx].harga = bacaAngka("Harga baru (Rp)            : ", 1, 100000000)
+	T[idx].fasilitas = bacaTeks("Fasilitas baru             : ")
+
+	fmt.Println("Data kamar", nomor, "berhasil diubah")
+}
 /*
  I.S.: P terdefinisi berisi nPenghuni data penghuni
  F.S.: Tabel data penghuni ditampilkan
@@ -222,9 +283,9 @@ func main() {
 
 		switch pilih {
 		case 1:
-			// tambahKamar(&K, &nk)          ← Hari 2 
+			tambahKamar(&K, &nk)         //← Hari 2 
 		case 2:
-			// ubahKamar(&K, nk)             ← Hari 2 
+			ubahKamar(&K, nk)             //← Hari 2 
 		case 3:
 			// hapusKamar(&K, &nk)           ← Hari 2 
 		case 4:
