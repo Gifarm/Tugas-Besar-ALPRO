@@ -41,6 +41,8 @@ func bacaAngka(prompt string, min, max int) int {
 		fmt.Print(prompt)
 		_, err := fmt.Scan(&s)
 		if err != nil {
+			fmt.Println("")
+			fmt.Println("Terima kasih.")
 			os.Exit(0)
 		}
 		x = 0
@@ -130,9 +132,9 @@ func tampilTabelKamar(T tabKamar, nKamar int) {
 		for i = 0; i < nKamar; i++ {
 			// Warna ANSI sesuai status
 			w = "\033[31m" // merah = Terisi
-			if T[i].status == "Tersedia" {
+			if T[i].status == "Tersedia" || T[i].status == "tersedia" {
 				w = "\033[32m" // hijau
-			} else if T[i].status == "Dipesan" {
+			} else if T[i].status == "Dipesan" || T[i].status == "dipesan" {
 				w = "\033[33m" // kuning
 			}
 			fmt.Printf("| %-3d | %-6s | %-10s | %12d | %-24s | %s%-10s\033[0m |\n",
@@ -204,6 +206,190 @@ func ubahKamar(T *tabKamar, nKamar int) {
 
 	fmt.Println("Data kamar", nomor, "berhasil diubah")
 }
+/*
+I.S.: T berisi nKamar data kamar, P berisi nPenghuni data penghuni
+F.S.: Jika ada data kamar dan nomor kamar valid (ditemukan, tidak terisi, tidak tercatat di penghuni),
+      elemen dihapus dengan pergeseran kiri dan *nKamar berkurang 1; jika tidak, pengguna diminta ulang
+*/
+func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
+	var target string
+	var i, j, idx int
+	var adaPenghuni, selesai bool
+
+	if *nKamar == 0 {
+		fmt.Println("Tidak ada data kamar untuk dihapus.")
+		return
+	}
+
+	selesai = false
+	for !selesai {
+		fmt.Print("Masukkan nomor kamar yang akan dihapus (Kode kamar, atau 0 untuk batal): ")
+		fmt.Scan(&target)
+
+		if target == "0" {
+			fmt.Println("Penghapusan kamar dibatalkan.")
+			return
+		}
+
+		idx = -1
+		for i = 0; i < *nKamar && idx == -1; i++ {
+			if T[i].nomor == target {
+				idx = i
+			}
+		}
+
+		if idx == -1 {
+			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
+			continue
+		}
+
+		if T[idx].status == "terisi" {
+			fmt.Printf("Kamar %s tidak bisa dihapus karena sedang terisi. Pilih kamar lain.\n", target)
+			continue
+		}
+
+		adaPenghuni = false
+		for i = 0; i < nPenghuni; i++ {
+			if P[i].nomorKamar == target {
+				adaPenghuni = true
+			}
+		}
+		if adaPenghuni {
+			fmt.Printf("Kamar %s tidak bisa dihapus karena masih tercatat pada data penghuni. Pilih kamar lain.\n", target)
+			continue
+		}
+
+		for j = idx; j < *nKamar-1; j++ {
+			T[j] = T[j+1]
+		}
+		*nKamar = *nKamar - 1
+
+		fmt.Printf("Kamar %s berhasil dihapus.\n", target)
+		selesai = true
+	}
+}
+/*
+I.S.: T berisi nKamar data kamar
+F.S.: Jika ada data kamar dan nomor kamar ditemukan serta berstatus "tersedia", status berubah menjadi "dipesan";
+      jika tidak ditemukan atau status bukan "tersedia", pengguna diminta memasukkan ulang sampai valid atau batal
+*/
+func pesanKamar(T *tabKamar, nKamar int) {
+	var target string
+	var i, idx int
+	var selesai bool
+
+	if nKamar == 0 {
+		fmt.Println("Belum ada data kamar.")
+		return
+	}
+
+	selesai = false
+	for !selesai {
+		fmt.Print("Masukkan nomor kamar yang akan dipesan (atau 0 untuk batal): ")
+		fmt.Scan(&target)
+
+		if target == "0" {
+			fmt.Println("Pemesanan kamar dibatalkan.")
+			return
+		}
+
+		idx = -1
+		for i = 0; i < nKamar && idx == -1; i++ {
+			if T[i].nomor == target {
+				idx = i
+			}
+		}
+
+		if idx == -1 {
+			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
+			continue
+		}
+
+		if T[idx].status == "tersedia" || T[idx].status == "Tersedia" {
+			T[idx].status = "Dipesan"
+			fmt.Printf("Kamar %s berhasil dipesan (status: dipesan).\n", target)
+			selesai = true
+		} else {
+			fmt.Printf("Kamar %s tidak dapat dipesan (status saat ini: %s). Pilih kamar lain.\n", target, T[idx].status)
+		}
+	}
+}
+
+
+
+/*
+ I.S.: T berisi nKamar data kamar
+ F.S.: Jika nomor kamar ditemukan dan berstatus "Dipesan", status berubah kembali menjadi "Tersedia"
+       jika tidak ada data, tidak ditemukan, atau bukan "Dipesan", pengguna diminta ulang sampai valid atau batal
+*/
+func batalPesanKamar(T *tabKamar, nKamar int) {
+	var target string
+	var idx int
+	var selesai bool
+
+	if nKamar == 0 {
+		fmt.Println("Belum ada data kamar.")
+		return
+	}
+
+	selesai = false
+	for !selesai {
+		target = bacaTeks("Masukkan nomor kamar yang akan dibatalkan pesanannya (atau 0 untuk batal): ")
+
+		if target == "0" {
+			fmt.Println("Pembatalan pesanan dibatalkan.")
+			return
+		}
+
+		idx = seqSearchKamar(*T, nKamar, target)
+		if idx == -1 {
+			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
+			continue
+		}
+
+		if T[idx].status == "Dipesan" || T[idx].status == "dipesan" {
+			T[idx].status = "Tersedia"
+			fmt.Printf("Pesanan kamar %s berhasil dibatalkan (status: Tersedia).\n", target)
+			selesai = true
+		} else {
+			fmt.Printf("Kamar %s tidak sedang dipesan (status saat ini: %s). Pilih kamar lain.\n", target, T[idx].status)
+		}
+	}
+}
+
+/*
+ I.S.: T berisi nKamar data kamar
+ F.S.: Pengguna memilih aksi pesan kamar (1), batal pesan kamar (2), atau kembali ke menu (0)
+*/
+func pesanAtauBatal(T *tabKamar, nKamar int) {
+	var aksi int
+
+	if nKamar == 0 {
+		fmt.Println("Belum ada data kamar.")
+		return
+	}
+
+	fmt.Println("=== KELOLA PEMESANAN KAMAR ===")
+	fmt.Println("1. Pesan Kamar")
+	fmt.Println("2. Batal Pesan Kamar")
+	fmt.Println("0. Kembali ke Menu")
+
+	aksi = bacaAngka("Pilih aksi: ", 0, 2)
+
+	switch aksi {
+	case 1:
+		pesanKamar(T, nKamar)
+	case 2:
+		batalPesanKamar(T, nKamar)
+	case 0:
+		fmt.Println("Kembali ke menu utama.")
+	}
+}
+
+
+
+
+
 /*
  I.S.: P terdefinisi berisi nPenghuni data penghuni
  F.S.: Tabel data penghuni ditampilkan
@@ -287,9 +473,9 @@ func main() {
 		case 2:
 			ubahKamar(&K, nk)             //← Hari 2 
 		case 3:
-			// hapusKamar(&K, &nk)           ← Hari 2 
+			hapusKamar(&K, &nk, P, np)           //← Hari 2 
 		case 4:
-			// pesanKamar(&K, nk)            ← Hari 2 
+			pesanAtauBatal(&K, nk)           // ← Hari 2 
 		case 5:
 			// tambahPenghuni(&K, nk, &P, &np) ← Hari 3
 		case 6:
