@@ -203,10 +203,11 @@ func ubahKamar(T *tabKamar, nKamar int) {
 
 	fmt.Println("Data kamar", nomor, "berhasil diubah")
 }
+
 /*
-I.S.: T berisi nKamar data kamar, P berisi nPenghuni data penghuni
-F.S.: Jika ada data kamar dan nomor kamar valid (ditemukan, tidak terisi, tidak tercatat di penghuni),
-      elemen dihapus dengan pergeseran kiri dan *nKamar berkurang 1; jika tidak, pengguna diminta ulang
+ I.S.: T berisi nKamar data kamar, P berisi nPenghuni data penghuni
+ F.S.: Jika ada data kamar dan nomor kamar valid (ditemukan, tidak terisi, tidak tercatat di penghuni),
+       elemen dihapus dengan pergeseran kiri dan *nKamar berkurang 1; jika tidak, pengguna diminta ulang
 */
 func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 	var target string
@@ -220,27 +221,23 @@ func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 
 	selesai = false
 	for !selesai {
-		fmt.Print("Masukkan nomor kamar yang akan dihapus (Kode kamar, atau 0 untuk batal): ")
-		fmt.Scan(&target)
+		target = bacaTeks("Masukkan nomor kamar yang akan dihapus (atau 0 untuk batal): ")
 
 		if target == "0" {
 			fmt.Println("Penghapusan kamar dibatalkan.")
 			return
 		}
 
-		idx = -1
-		for i = 0; i < *nKamar && idx == -1; i++ {
-			if T[i].nomor == target {
-				idx = i
-			}
-		}
+		// FIX: Pake seqSearchKamar yang udah ada
+		idx = seqSearchKamar(*T, *nKamar, target)
 
 		if idx == -1 {
 			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
 			continue
 		}
 
-		if T[idx].status == "terisi" {
+		// FIX: Ganti "terisi" jadi "Terisi" (konsisten dengan data awal)
+		if (*T)[idx].status == "Terisi" {
 			fmt.Printf("Kamar %s tidak bisa dihapus karena sedang terisi. Pilih kamar lain.\n", target)
 			continue
 		}
@@ -257,7 +254,7 @@ func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 		}
 
 		for j = idx; j < *nKamar-1; j++ {
-			T[j] = T[j+1]
+			(*T)[j] = (*T)[j+1]
 		}
 		*nKamar = *nKamar - 1
 
@@ -265,14 +262,14 @@ func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 		selesai = true
 	}
 }
+
 /*
-I.S.: T berisi nKamar data kamar
-F.S.: Jika ada data kamar dan nomor kamar ditemukan serta berstatus "tersedia", status berubah menjadi "dipesan";
-      jika tidak ditemukan atau status bukan "tersedia", pengguna diminta memasukkan ulang sampai valid atau batal
+ I.S.: T berisi nKamar data kamar
+ F.S.: Jika ada data kamar dan nomor kamar ditemukan serta berstatus "Tersedia", status berubah menjadi "Dipesan"
 */
 func pesanKamar(T *tabKamar, nKamar int) {
 	var target string
-	var i, idx int
+	var idx int
 	var selesai bool
 
 	if nKamar == 0 {
@@ -282,42 +279,34 @@ func pesanKamar(T *tabKamar, nKamar int) {
 
 	selesai = false
 	for !selesai {
-		fmt.Print("Masukkan nomor kamar yang akan dipesan (atau 0 untuk batal): ")
-		fmt.Scan(&target)
+		target = bacaTeks("Masukkan nomor kamar yang akan dipesan (atau 0 untuk batal): ")
 
 		if target == "0" {
 			fmt.Println("Pemesanan kamar dibatalkan.")
 			return
 		}
 
-		idx = -1
-		for i = 0; i < nKamar && idx == -1; i++ {
-			if T[i].nomor == target {
-				idx = i
-			}
-		}
+		idx = seqSearchKamar(*T, nKamar, target)
 
 		if idx == -1 {
 			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
 			continue
 		}
 
-		if T[idx].status == "tersedia" || T[idx].status == "Tersedia" {
-			T[idx].status = "Dipesan"
-			fmt.Printf("Kamar %s berhasil dipesan (status: dipesan).\n", target)
+		// FIX: Cuma cek "Tersedia" (kapital), gak perlu cek "tersedia"
+		if (*T)[idx].status == "Tersedia" {
+			(*T)[idx].status = "Dipesan"
+			fmt.Printf("Kamar %s berhasil dipesan (status: Dipesan).\n", target)
 			selesai = true
 		} else {
-			fmt.Printf("Kamar %s tidak dapat dipesan (status saat ini: %s). Pilih kamar lain.\n", target, T[idx].status)
+			fmt.Printf("Kamar %s tidak dapat dipesan (status saat ini: %s). Pilih kamar lain.\n", target, (*T)[idx].status)
 		}
 	}
 }
 
-
-
 /*
  I.S.: T berisi nKamar data kamar
  F.S.: Jika nomor kamar ditemukan dan berstatus "Dipesan", status berubah kembali menjadi "Tersedia"
-       jika tidak ada data, tidak ditemukan, atau bukan "Dipesan", pengguna diminta ulang sampai valid atau batal
 */
 func batalPesanKamar(T *tabKamar, nKamar int) {
 	var target string
@@ -339,17 +328,19 @@ func batalPesanKamar(T *tabKamar, nKamar int) {
 		}
 
 		idx = seqSearchKamar(*T, nKamar, target)
+
 		if idx == -1 {
 			fmt.Printf("Kamar %s tidak ditemukan. Silakan coba lagi.\n", target)
 			continue
 		}
 
-		if T[idx].status == "Dipesan" || T[idx].status == "dipesan" {
-			T[idx].status = "Tersedia"
+		// FIX: Cuma cek "Dipesan" (kapital), gak perlu cek "dipesan"
+		if (*T)[idx].status == "Dipesan" {
+			(*T)[idx].status = "Tersedia"
 			fmt.Printf("Pesanan kamar %s berhasil dibatalkan (status: Tersedia).\n", target)
 			selesai = true
 		} else {
-			fmt.Printf("Kamar %s tidak sedang dipesan (status saat ini: %s). Pilih kamar lain.\n", target, T[idx].status)
+			fmt.Printf("Kamar %s tidak sedang dipesan (status saat ini: %s). Pilih kamar lain.\n", target, (*T)[idx].status)
 		}
 	}
 }
@@ -383,10 +374,151 @@ func pesanAtauBatal(T *tabKamar, nKamar int) {
 	}
 }
 
+/*
+ I.S.: P terdefinisi berisi nPenghuni data penghuni, X sembarang string
+ F.S.: mengembalikan indeks penghuni dengan identitas X, atau -1 jika tidak ditemukan
+       (Sequential Search, ditulis manual tanpa library)
+*/
+func seqSearchPenghuni(P tabPenghuni, nPenghuni int, X string) int {
+	var found int = -1
+	var j int = 0
+	for j < nPenghuni && found == -1 {
+		if P[j].identitas == X {
+			found = j
+		}
+		j = j + 1
+	}
+	return found
+}
 
+/*
+ I.S.: T berisi nk data kamar, P berisi np data penghuni
+ F.S.: penghuni baru ditambahkan di kamar "Tersedia", total = harga × lama,
+       status kamar otomatis jadi "Terisi". Ditolak jika:
+       - array penuh
+       - kamar tidak ditemukan / bukan "Tersedia"
+       - identitas (NIK) sudah terdaftar
+*/
+func tambahPenghuni(T *tabKamar, nk int, P *tabPenghuni, np *int) {
+	var d Penghuni
+	var idxK int
 
+	if *np >= NMAX {
+		fmt.Println("Data penghuni penuh, kapasitas maksimal", NMAX)
+		return
+	}
 
+	// Tampilkan daftar kamar biar user tau pilihan
+	tampilTabelKamar(*T, nk)
 
+	d.nomorKamar = bacaTeks("Nomor kamar yang akan dihuni : ")
+	idxK = seqSearchKamar(*T, nk, d.nomorKamar)
+
+	if idxK == -1 {
+		fmt.Println("Kamar dengan nomor", d.nomorKamar, "tidak ditemukan")
+		return
+	}
+
+	if (*T)[idxK].status != "Tersedia" {
+		fmt.Println("Kamar", d.nomorKamar, "berstatus", (*T)[idxK].status, "- hanya kamar Tersedia yang bisa dihuni")
+		return
+	}
+
+	d.identitas = bacaTeks("Identitas (NIK, tanpa spasi) : ")
+	if seqSearchPenghuni(*P, *np, d.identitas) != -1 {
+		fmt.Println("Identitas", d.identitas, "sudah terdaftar sebagai penghuni")
+		return
+	}
+
+	d.nama = bacaTeks("Nama (tanpa spasi)           : ")
+	d.telepon = bacaTeks("Telepon (tanpa spasi)      : ")
+	d.alamat = bacaTeks("Alamat (tanpa spasi)       : ")
+	d.tglMasuk.hari = bacaAngka("Tanggal masuk (1-31)       : ", 1, 31)
+	d.tglMasuk.bulan = bacaAngka("Bulan masuk (1-12)         : ", 1, 12)
+	d.tglMasuk.tahun = bacaAngka("Tahun masuk (2000-2100)    : ", 2000, 2100)
+	d.lama = bacaAngka("Lama menginap (bulan, 1-60): ", 1, 60)
+
+	// Hitung total biaya
+	d.total = (*T)[idxK].harga * d.lama
+
+	// Simpan ke array
+	(*P)[*np] = d
+	*np = *np + 1
+
+	// Update status kamar
+	(*T)[idxK].status = "Terisi"
+
+	fmt.Println("Penghuni", d.nama, "berhasil check-in di kamar", d.nomorKamar)
+	fmt.Println("Total biaya sewa: Rp", d.total, "(", d.lama, "bulan × Rp", (*T)[idxK].harga, ")")
+}
+
+/*
+ I.S.: P berisi np data penghuni, T berisi nk data kamar
+ F.S.: data penghuni (nama, telepon, alamat, lama) diperbarui,
+       total dihitung ulang berdasarkan harga kamar × lama baru.
+       Ditolak jika identitas tidak ditemukan.
+*/
+func ubahPenghuni(P *tabPenghuni, np int, T tabKamar, nk int) {
+	var id string
+	var idx int
+
+	id = bacaTeks("Identitas penghuni yang diubah : ")
+	idx = seqSearchPenghuni(*P, np, id)
+
+	if idx == -1 {
+		fmt.Println("Penghuni dengan identitas", id, "tidak ditemukan")
+		return
+	}
+
+	// Tampilkan data lama
+	fmt.Println("Data lama:", (*P)[idx].nama, "-", (*P)[idx].telepon, "-", (*P)[idx].alamat, "-", (*P)[idx].lama, "bulan")
+
+	(*P)[idx].nama = bacaTeks("Nama baru                    : ")
+	(*P)[idx].telepon = bacaTeks("Telepon baru                 : ")
+	(*P)[idx].alamat = bacaTeks("Alamat baru                  : ")
+	(*P)[idx].lama = bacaAngka("Lama menginap baru (bulan)   : ", 1, 60)
+
+	// Hitung ulang total
+	idxK := seqSearchKamar(T, nk, (*P)[idx].nomorKamar)
+	if idxK != -1 {
+		(*P)[idx].total = T[idxK].harga * (*P)[idx].lama
+	}
+
+	fmt.Println("Data penghuni", id, "berhasil diubah. Total baru: Rp", (*P)[idx].total)
+}
+
+/*
+ I.S.: P berisi np data penghuni, T berisi nk data kamar
+ F.S.: penghuni dengan identitas X dihapus (elemen digeser), np berkurang 1,
+       status kamarnya kembali "Tersedia". Ditolak jika tidak ditemukan.
+*/
+func hapusPenghuni(P *tabPenghuni, np *int, T *tabKamar, nk int) {
+	var id string
+	var idx, i int
+
+	id = bacaTeks("Identitas penghuni yang check-out : ")
+	idx = seqSearchPenghuni(*P, *np, id)
+
+	if idx == -1 {
+		fmt.Println("Penghuni dengan identitas", id, "tidak ditemukan")
+		return
+	}
+
+	// Kembalikan status kamar jadi "Tersedia"
+	idxK := seqSearchKamar(*T, nk, (*P)[idx].nomorKamar)
+	if idxK != -1 {
+		(*T)[idxK].status = "Tersedia"
+		fmt.Println("Kamar", (*P)[idx].nomorKamar, "kembali berstatus Tersedia")
+	}
+
+	// Geser elemen array
+	for i = idx; i < *np-1; i++ {
+		(*P)[i] = (*P)[i+1]
+	}
+	*np = *np - 1
+
+	fmt.Println("Penghuni", id, "berhasil check-out")
+}
 /*
  I.S.: P terdefinisi berisi nPenghuni data penghuni
  F.S.: Tabel data penghuni ditampilkan
@@ -474,11 +606,11 @@ func main() {
 		case 4:
 			pesanAtauBatal(&K, nk)           // ← Hari 2 
 		case 5:
-			// tambahPenghuni(&K, nk, &P, &np) ← Hari 3
+			tambahPenghuni(&K, nk, &P, &np) //← Hari 3
 		case 6:
-			// ubahPenghuni(&P, np, K, nk)   ← Hari 3
+			ubahPenghuni(&P, np, K, nk)   //← Hari 3
 		case 7:
-			// hapusPenghuni(&P, &np, &K, nk) ← Hari 3
+			hapusPenghuni(&P, &np, &K, nk) //← Hari 3
 		case 8:
 			// cari(K, nk, P, np)            ← Hari 3 
 		case 9:
