@@ -665,14 +665,12 @@ func tampilDetailPenghuni(p Penghuni) {
 	fmt.Printf("| %-18s | Rp %-37d |\n", "Total Biaya", p.total)
 	fmt.Println(garis)
 }
-
 /*
-I.S.: T berisi nk data kamar, P berisi np data penghuni
-F.S.: Pengguna dapat mencari kamar/penghuni berulang via Binary Search dan melihat detail rapi
-      sebelum memilih cari lagi atau kembali ke menu utama
+ I.S.: T berisi nk data kamar, P berisi np data penghuni
+ F.S.: Pengguna dapat mencari kamar/penghuni dengan Sequential atau Binary Search
 */
 func cari(T tabKamar, nk int, P tabPenghuni, np int) {
-	var jenis, lanjut int
+	var jenis, metode, lanjut int
 	var kunci string
 	var idx int
 	var selesai bool
@@ -682,7 +680,7 @@ func cari(T tabKamar, nk int, P tabPenghuni, np int) {
 	selesai = false
 	for !selesai {
 		fmt.Println()
-		fmt.Println("=== CARI DATA (BINARY SEARCH) ===")
+		fmt.Println("=== CARI DATA ===")
 		fmt.Println("1. Cari Kamar (Nomor)")
 		fmt.Println("2. Cari Penghuni (Identitas/NIK)")
 		fmt.Println("0. Kembali ke Menu")
@@ -697,30 +695,62 @@ func cari(T tabKamar, nk int, P tabPenghuni, np int) {
 			if nk == 0 {
 				fmt.Println("Belum ada data kamar.")
 			} else {
-				dataKamar = salinKamar(T, nk)
-				urutkanKamarByNomor(&dataKamar, nk)
+				fmt.Println("1. Sequential Search")
+				fmt.Println("2. Binary Search")
+				metode = bacaAngka("Pilih metode: ", 1, 2)
 
 				kunci = bacaTeks("Masukkan nomor kamar (contoh K02): ")
-				idx = binSearchKamar(dataKamar, nk, kunci)
-				if idx == -1 {
-					fmt.Printf("Kamar %s tidak ditemukan.\n", kunci)
+
+				if metode == 1 {
+					// Sequential Search
+					idx = seqSearchKamar(T, nk, kunci)
+					if idx == -1 {
+						fmt.Printf("Kamar %s tidak ditemukan.\n", kunci)
+					} else {
+						tampilDetailKamar(T[idx])
+					}
 				} else {
-					tampilDetailKamar(dataKamar[idx])
+					// Binary Search (harus sorted dulu)
+					dataKamar = salinKamar(T, nk)
+					urutkanKamarByNomor(&dataKamar, nk)
+
+					idx = binSearchKamar(dataKamar, nk, kunci)
+					if idx == -1 {
+						fmt.Printf("Kamar %s tidak ditemukan.\n", kunci)
+					} else {
+						tampilDetailKamar(dataKamar[idx])
+					}
 				}
 			}
 		} else {
 			if np == 0 {
 				fmt.Println("Belum ada data penghuni.")
 			} else {
-				dataPenghuni = salinPenghuni(P, np)
-				urutkanPenghuniByIdentitas(&dataPenghuni, np)
+				fmt.Println("1. Sequential Search")
+				fmt.Println("2. Binary Search")
+				metode = bacaAngka("Pilih metode: ", 1, 2)
 
 				kunci = bacaTeks("Masukkan identitas/NIK penghuni: ")
-				idx = binSearchPenghuni(dataPenghuni, np, kunci)
-				if idx == -1 {
-					fmt.Printf("Penghuni dengan identitas %s tidak ditemukan.\n", kunci)
+
+				if metode == 1 {
+					// Sequential Search
+					idx = seqSearchPenghuni(P, np, kunci)
+					if idx == -1 {
+						fmt.Printf("Penghuni dengan identitas %s tidak ditemukan.\n", kunci)
+					} else {
+						tampilDetailPenghuni(P[idx])
+					}
 				} else {
-					tampilDetailPenghuni(dataPenghuni[idx])
+					// Binary Search (harus sorted dulu)
+					dataPenghuni = salinPenghuni(P, np)
+					urutkanPenghuniByIdentitas(&dataPenghuni, np)
+
+					idx = binSearchPenghuni(dataPenghuni, np, kunci)
+					if idx == -1 {
+						fmt.Printf("Penghuni dengan identitas %s tidak ditemukan.\n", kunci)
+					} else {
+						tampilDetailPenghuni(dataPenghuni[idx])
+					}
 				}
 			}
 		}
@@ -735,9 +765,138 @@ func cari(T tabKamar, nk int, P tabPenghuni, np int) {
 	}
 }
 
+/*
+ I.S.: T berisi nKamar data kamar
+ F.S.: T terurut berdasarkan harga, membesar jika naik = true (ascending),
+       mengecil jika naik = false (descending). Menggunakan Selection Sort.
+*/
+func selectionSortKamar(T *tabKamar, nKamar int, naik bool) {
+	var t Kamar
+	var i, j, idx int
+
+	for i = 1; i <= nKamar-1; i++ {
+		idx = i - 1
+		for j = i; j < nKamar; j++ {
+			if (naik && (*T)[idx].harga > (*T)[j].harga) ||
+				(!naik && (*T)[idx].harga < (*T)[j].harga) {
+				idx = j
+			}
+		}
+		// Tukar
+		t = (*T)[idx]
+		(*T)[idx] = (*T)[i-1]
+		(*T)[i-1] = t
+	}
+}
 
 
+/*
+ I.S.: T berisi nKamar data kamar
+ F.S.: T terurut berdasarkan nomor kamar, membesar jika naik = true (ascending),
+       mengecil jika naik = false (descending). Menggunakan Insertion Sort.
+*/
+func insertionSortKamarByNomor(T *tabKamar, nKamar int, naik bool) {
+	var temp Kamar
+	var i, j int
 
+	for i = 1; i < nKamar; i++ {
+		temp = (*T)[i]
+		j = i
+		for j > 0 && ((naik && temp.nomor < (*T)[j-1].nomor) ||
+			(!naik && temp.nomor > (*T)[j-1].nomor)) {
+			(*T)[j] = (*T)[j-1]
+			j = j - 1
+		}
+		(*T)[j] = temp
+	}
+}
+
+/*
+ I.S.: T berisi nKamar data kamar
+ F.S.: T terurut sesuai pilihan algoritma (Selection/Insertion) dan arah (naik/turun),
+       lalu ditampilkan dalam tabel.
+*/
+func urutkan(T *tabKamar, nKamar int) {
+	var algo, arah int
+
+	if nKamar == 0 {
+		fmt.Println("Belum ada data kamar untuk diurutkan.")
+		return
+	}
+
+	fmt.Println()
+	fmt.Println("=== URUTKAN DATA KAMAR ===")
+	fmt.Println("1. Selection Sort (berdasarkan Harga)")
+	fmt.Println("2. Insertion Sort (berdasarkan Nomor Kamar)")
+	algo = bacaAngka("Pilih algoritma: ", 1, 2)
+
+	fmt.Println("1. Menaik (Ascending)")
+	fmt.Println("2. Menurun (Descending)")
+	arah = bacaAngka("Pilih arah: ", 1, 2)
+
+	if algo == 1 {
+		selectionSortKamar(T, nKamar, arah == 1)
+		fmt.Println("Data kamar berhasil diurutkan dengan Selection Sort.")
+	} else {
+		insertionSortKamarByNomor(T, nKamar, arah == 1)
+		fmt.Println("Data kamar berhasil diurutkan dengan Insertion Sort.")
+	}
+
+	// Tampilkan hasil
+	tampilTabelKamar(*T, nKamar)
+}
+
+/*
+ I.S.: T berisi nk data kamar, P berisi np data penghuni
+ F.S.: Menampilkan laporan keterisian kamar dan estimasi pendapatan
+*/
+func laporan(T tabKamar, nk int, P tabPenghuni, np int) {
+	var i int
+	var tersedia, dipesan, terisi int
+	var pendapatanBulanan, totalKontrak int
+
+	if nk == 0 {
+		fmt.Println("Belum ada data kamar.")
+		return
+	}
+
+	// Hitung status kamar
+	for i = 0; i < nk; i++ {
+		if T[i].status == "Tersedia" {
+			tersedia++
+		} else if T[i].status == "Dipesan" {
+			dipesan++
+		} else if T[i].status == "Terisi" {
+			terisi++
+			pendapatanBulanan += T[i].harga
+		}
+	}
+
+	// Hitung total kontrak dari semua penghuni
+	for i = 0; i < np; i++ {
+		totalKontrak += P[i].total
+	}
+
+	// Tampilkan laporan
+	fmt.Println()
+	fmt.Println("=============================================")
+	fmt.Println("         LAPORAN KETERISIAN KOS")
+	fmt.Println("=============================================")
+	fmt.Printf("Total Kamar          : %d\n", nk)
+	fmt.Printf("Tersedia             : %d\n", tersedia)
+	fmt.Printf("Dipesan              : %d\n", dipesan)
+	fmt.Printf("Terisi               : %d\n", terisi)
+
+	if nk > 0 {
+		persen := float64(terisi) / float64(nk) * 100
+		fmt.Printf("Tingkat Keterisian   : %.1f%%\n", persen)
+	}
+
+	fmt.Println("---------------------------------------------")
+	fmt.Printf("Pendapatan per Bulan : Rp %d\n", pendapatanBulanan)
+	fmt.Printf("Total Nilai Kontrak  : Rp %d\n", totalKontrak)
+	fmt.Println("=============================================")
+}
 /*
  I.S.: P terdefinisi berisi nPenghuni data penghuni
  F.S.: Tabel data penghuni ditampilkan
@@ -780,20 +939,18 @@ func tampilTabelPenghuni(P tabPenghuni, nPenghuni int) {
 // ============================================================
 // MENU
 // ============================================================
-
 func tampilMenu() {
 	fmt.Println("+=================================================+")
 	fmt.Printf("|%12s\033[36m%-37s\033[0m|\n", "", "SISTEM MANAJEMEN KOS")
 	fmt.Println("+=================================================+")
-	fmt.Printf("| %-24s %-22s |\n", "1. Tambah Kamar", "6.  Ubah Penghuni")
-	fmt.Printf("| %-24s %-22s |\n", "2. Ubah Kamar", "7.  Check-out Penghuni")
-	fmt.Printf("| %-24s %-22s |\n", "3. Hapus Kamar", "8.  Cari Data")
-	fmt.Printf("| %-24s %-22s |\n", "4. Pesan/Batal Pesan", "9.  Urutkan Kamar")
-	fmt.Printf("| %-24s %-22s |\n", "5. Check-in Penghuni", "10. Tampilkan Data")
-	fmt.Printf("| %-24s %-22s |\n", "", "0.  Keluar")
+	fmt.Printf("| %-24s %-22s |\n", "1. Tambah Kamar", "7. Check-out Penghuni")
+	fmt.Printf("| %-24s %-22s |\n", "2. Ubah Kamar", "8. Cari Data")
+	fmt.Printf("| %-24s %-22s |\n", "3. Hapus Kamar", "9. Urutkan Kamar")
+	fmt.Printf("| %-24s %-22s |\n", "4. Pesan/Batal Pesan", "10. Tampilkan Data")
+	fmt.Printf("| %-24s %-22s |\n", "5. Check-in Penghuni", "11. Laporan")
+	fmt.Printf("| %-24s %-22s |\n", "6. Ubah Penghuni", "0. Keluar")
 	fmt.Println("+=================================================+")
 }
-
 // ============================================================
 // MAIN
 // ============================================================
@@ -817,26 +974,28 @@ func main() {
 
 		switch pilih {
 		case 1:
-			tambahKamar(&K, &nk)         //← Hari 2 
+			tambahKamar(&K, &nk)
 		case 2:
-			ubahKamar(&K, nk)             //← Hari 2 
+			ubahKamar(&K, nk)
 		case 3:
-			hapusKamar(&K, &nk, P, np)           //← Hari 2 
+			hapusKamar(&K, &nk, P, np)
 		case 4:
-			pesanAtauBatal(&K, nk)           // ← Hari 2 
+			pesanAtauBatal(&K, nk)
 		case 5:
-			tambahPenghuni(&K, nk, &P, &np) //← Hari 3
+			tambahPenghuni(&K, nk, &P, &np)
 		case 6:
-			ubahPenghuni(&P, np, K, nk)   //← Hari 3
+			ubahPenghuni(&P, np, K, nk)
 		case 7:
-			hapusPenghuni(&P, &np, &K, nk) //← Hari 3
+			hapusPenghuni(&P, &np, &K, nk)
 		case 8:
-			cari(K, nk, P, np)           // ← Hari 3 
+			cari(K, nk, P, np)
 		case 9:
-			// urutkan(&K, nk)               ← Hari 4
+			urutkan(&K, nk)              // ← UNCOMMENT
 		case 10:
 			tampilTabelKamar(K, nk)
 			tampilTabelPenghuni(P, np)
+		case 11:
+			laporan(K, nk, P, np)        // ← TAMBAH BARU
 		case 0:
 			fmt.Println("Terima kasih.")
 		default:
