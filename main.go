@@ -25,9 +25,6 @@ type Penghuni struct {
 type tabKamar    [NMAX]Kamar
 type tabPenghuni [NMAX]Penghuni
 
-// ============================================================
-// HELPER INPUT (WAJIB ADA DI HARI 1)
-// ============================================================
 
 /*
  I.S.: -
