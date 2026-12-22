@@ -26,10 +26,7 @@ type tabKamar    [NMAX]Kamar
 type tabPenghuni [NMAX]Penghuni
 
 
-/*
- I.S.: -
- F.S.: mengembalikan angka bulat antara min..max, input diulang jika tidak valid
-*/
+// mengembalikan angka bulat antara min..max, input diulang jika tidak valid
 func bacaAngka(prompt string, min, max int) int {
 	var s string
 	var x, i int
@@ -60,11 +57,7 @@ func bacaAngka(prompt string, min, max int) int {
 	}
 	return x
 }
-
-/*
- I.S.: -
- F.S.: mengembalikan satu kata yang diketik pengguna (tanpa spasi)
-*/
+// mengembalikan satu kata yang diketik pengguna (tanpa spasi)
 func bacaTeks(prompt string) string {
 	var s string
 	fmt.Print(prompt)
@@ -75,11 +68,8 @@ func bacaTeks(prompt string) string {
 // ============================================================
 // DATA AWAL
 // ============================================================
-
-/*
- I.S.: T dan nKamar sembarang
- F.S.: T terisi 6 data awal kamar, nKamar = 6
-*/
+// T dan nKamar sembarang
+// T terisi 6 data awal kamar, nKamar = 6
 func isiDataAwalKamar(T *tabKamar, nKamar *int) {
 	T[0] = Kamar{"K01", "Standard", "Kasur,Lemari,WiFi", "Terisi", 900000}
 	T[1] = Kamar{"K02", "Standard", "Kasur,Lemari,WiFi", "Tersedia", 900000}
@@ -90,10 +80,7 @@ func isiDataAwalKamar(T *tabKamar, nKamar *int) {
 	*nKamar = 6
 }
 
-/*
- I.S.: P dan nPenghuni sembarang
- F.S.: P terisi 2 data awal penghuni, nPenghuni = 2
-*/
+// P dan nPenghuni sembarang P terisi 2 data awal penghuni, nPenghuni = 2
 func isiDataAwalPenghuni(P *tabPenghuni, nPenghuni *int) {
 	P[0] = Penghuni{"Raka", "32730101", "0812345601", "Bandung", "K01",
 		Tanggal{1, 8, 2026}, 5, 900000 * 5}
