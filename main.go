@@ -22,9 +22,8 @@ type Penghuni struct {
 	lama, total                                  int
 }
 
-type tabKamar    [NMAX]Kamar
+type tabKamar [NMAX]Kamar
 type tabPenghuni [NMAX]Penghuni
-
 
 // mengembalikan angka bulat antara min..max, input diulang jika tidak valid
 func bacaAngka(prompt string, min, max int) int {
@@ -57,6 +56,7 @@ func bacaAngka(prompt string, min, max int) int {
 	}
 	return x
 }
+
 // mengembalikan satu kata yang diketik pengguna (tanpa spasi)
 func bacaTeks(prompt string) string {
 	var s string
@@ -89,49 +89,7 @@ func isiDataAwalPenghuni(P *tabPenghuni, nPenghuni *int) {
 	*nPenghuni = 2
 }
 
-
-// ============================================================
-// TAMPIL TABEL
-// ============================================================
-
-/*
- I.S.: T terdefinisi berisi nKamar data kamar
- F.S.: Tabel data kamar ditampilkan
-*/
-func tampilTabelKamar(T tabKamar, nKamar int) {
-	var i int
-	var w string
-	const garis = "+-----+--------+------------+--------------+--------------------------+------------+"
-
-	fmt.Println()
-	fmt.Println("                      === DAFTAR KAMAR KOS ===")
-	fmt.Println(garis)
-	fmt.Printf("| %-3s | %-6s | %-10s | %12s | %-24s | %-10s |\n",
-		"No", "Nomor", "Tipe", "Harga/Bln", "Fasilitas", "Status")
-	fmt.Println(garis)
-
-	if nKamar == 0 {
-		fmt.Printf("| %-86s |\n", "Belum ada data kamar.")
-	} else {
-		for i = 0; i < nKamar; i++ {
-			// Warna ANSI sesuai status
-			w = "\033[31m" // merah = Terisi
-			if T[i].status == "Tersedia" || T[i].status == "tersedia" {
-				w = "\033[32m" // hijau
-			} else if T[i].status == "Dipesan" || T[i].status == "dipesan" {
-				w = "\033[33m" // kuning
-			}
-			fmt.Printf("| %-3d | %-6s | %-10s | %12d | %-24s | %s%-10s\033[0m |\n",
-				i+1, T[i].nomor, T[i].tipe, T[i].harga, T[i].fasilitas, w, T[i].status)
-		}
-	}
-
-	fmt.Println(garis)
-	fmt.Printf("Total kamar tercatat: %d\n", nKamar)
-}
-
-
-//Sequential Search 
+// Sequential Search
 func seqSearchKamar(T tabKamar, nKamar int, X string) int {
 	var found int = -1
 	var j int = 0
@@ -144,8 +102,7 @@ func seqSearchKamar(T tabKamar, nKamar int, X string) int {
 	return found
 }
 
-
-//function tambah data kamar menggunakan procedure
+// function tambah data kamar menggunakan procedure
 func tambahKamar(T *tabKamar, nKamar *int) {
 	var d Kamar
 	if *nKamar >= NMAX {
@@ -169,7 +126,7 @@ func tambahKamar(T *tabKamar, nKamar *int) {
 	fmt.Println("Kamar", d.nomor, "berhasil ditambahkan")
 }
 
-//function ubah data kamar menggunakan procedure
+// function ubah data kamar menggunakan procedure
 func ubahKamar(T *tabKamar, nKamar int) {
 	var nomor string
 	var idx int
@@ -192,9 +149,10 @@ func ubahKamar(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar, P berisi nPenghuni data penghuni
- F.S.: Jika ada data kamar dan nomor kamar valid (ditemukan, tidak terisi, tidak tercatat di penghuni),
-       elemen dihapus dengan pergeseran kiri dan *nKamar berkurang 1; jika tidak, pengguna diminta ulang
+I.S.: T berisi nKamar data kamar, P berisi nPenghuni data penghuni
+F.S.: Jika ada data kamar dan nomor kamar valid (ditemukan, tidak terisi, tidak tercatat di penghuni),
+
+	elemen dihapus dengan pergeseran kiri dan *nKamar berkurang 1; jika tidak, pengguna diminta ulang
 */
 func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 	var target string
@@ -251,8 +209,8 @@ func hapusKamar(T *tabKamar, nKamar *int, P tabPenghuni, nPenghuni int) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: Jika ada data kamar dan nomor kamar ditemukan serta berstatus "Tersedia", status berubah menjadi "Dipesan"
+I.S.: T berisi nKamar data kamar
+F.S.: Jika ada data kamar dan nomor kamar ditemukan serta berstatus "Tersedia", status berubah menjadi "Dipesan"
 */
 func pesanKamar(T *tabKamar, nKamar int) {
 	var target string
@@ -292,8 +250,8 @@ func pesanKamar(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: Jika nomor kamar ditemukan dan berstatus "Dipesan", status berubah kembali menjadi "Tersedia"
+I.S.: T berisi nKamar data kamar
+F.S.: Jika nomor kamar ditemukan dan berstatus "Dipesan", status berubah kembali menjadi "Tersedia"
 */
 func batalPesanKamar(T *tabKamar, nKamar int) {
 	var target string
@@ -333,8 +291,8 @@ func batalPesanKamar(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: Pengguna memilih aksi pesan kamar (1), batal pesan kamar (2), atau kembali ke menu (0)
+I.S.: T berisi nKamar data kamar
+F.S.: Pengguna memilih aksi pesan kamar (1), batal pesan kamar (2), atau kembali ke menu (0)
 */
 func pesanAtauBatal(T *tabKamar, nKamar int) {
 	var aksi int
@@ -362,9 +320,10 @@ func pesanAtauBatal(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: P terdefinisi berisi nPenghuni data penghuni, X sembarang string
- F.S.: mengembalikan indeks penghuni dengan identitas X, atau -1 jika tidak ditemukan
-       (Sequential Search, ditulis manual tanpa library)
+I.S.: P terdefinisi berisi nPenghuni data penghuni, X sembarang string
+F.S.: mengembalikan indeks penghuni dengan identitas X, atau -1 jika tidak ditemukan
+
+	(Sequential Search, ditulis manual tanpa library)
 */
 func seqSearchPenghuni(P tabPenghuni, nPenghuni int, X string) int {
 	var found int = -1
@@ -379,12 +338,13 @@ func seqSearchPenghuni(P tabPenghuni, nPenghuni int, X string) int {
 }
 
 /*
- I.S.: T berisi nk data kamar, P berisi np data penghuni
- F.S.: penghuni baru ditambahkan di kamar "Tersedia", total = harga × lama,
-       status kamar otomatis jadi "Terisi". Ditolak jika:
-       - array penuh
-       - kamar tidak ditemukan / bukan "Tersedia"
-       - identitas (NIK) sudah terdaftar
+I.S.: T berisi nk data kamar, P berisi np data penghuni
+F.S.: penghuni baru ditambahkan di kamar "Tersedia", total = harga × lama,
+
+	status kamar otomatis jadi "Terisi". Ditolak jika:
+	- array penuh
+	- kamar tidak ditemukan / bukan "Tersedia"
+	- identitas (NIK) sudah terdaftar
 */
 func tambahPenghuni(T *tabKamar, nk int, P *tabPenghuni, np *int) {
 	var d Penghuni
@@ -436,48 +396,14 @@ func tambahPenghuni(T *tabKamar, nk int, P *tabPenghuni, np *int) {
 	(*T)[idxK].status = "Terisi"
 
 	fmt.Println("Penghuni", d.nama, "berhasil check-in di kamar", d.nomorKamar)
-	fmt.Println("Total biaya sewa: Rp", d.total, "(", d.lama, "bulan × Rp", (*T)[idxK].harga, ")")
+	fmt.Println("Total biaya sewa:", rupiah(d.total), "(", d.lama, "bulan ×", rupiah((*T)[idxK].harga), ")")
 }
 
 /*
- I.S.: P berisi np data penghuni, T berisi nk data kamar
- F.S.: data penghuni (nama, telepon, alamat, lama) diperbarui,
-       total dihitung ulang berdasarkan harga kamar × lama baru.
-       Ditolak jika identitas tidak ditemukan.
-*/
-func ubahPenghuni(P *tabPenghuni, np int, T tabKamar, nk int) {
-	var id string
-	var idx int
+I.S.: P berisi np data penghuni, T berisi nk data kamar
+F.S.: penghuni dengan identitas X dihapus (elemen digeser), np berkurang 1,
 
-	id = bacaTeks("Identitas penghuni yang diubah : ")
-	idx = seqSearchPenghuni(*P, np, id)
-
-	if idx == -1 {
-		fmt.Println("Penghuni dengan identitas", id, "tidak ditemukan")
-		return
-	}
-
-	// Tampilkan data lama
-	fmt.Println("Data lama:", (*P)[idx].nama, "-", (*P)[idx].telepon, "-", (*P)[idx].alamat, "-", (*P)[idx].lama, "bulan")
-
-	(*P)[idx].nama = bacaTeks("Nama baru                    : ")
-	(*P)[idx].telepon = bacaTeks("Telepon baru                 : ")
-	(*P)[idx].alamat = bacaTeks("Alamat baru                  : ")
-	(*P)[idx].lama = bacaAngka("Lama menginap baru (bulan)   : ", 1, 60)
-
-	// Hitung ulang total
-	idxK := seqSearchKamar(T, nk, (*P)[idx].nomorKamar)
-	if idxK != -1 {
-		(*P)[idx].total = T[idxK].harga * (*P)[idx].lama
-	}
-
-	fmt.Println("Data penghuni", id, "berhasil diubah. Total baru: Rp", (*P)[idx].total)
-}
-
-/*
- I.S.: P berisi np data penghuni, T berisi nk data kamar
- F.S.: penghuni dengan identitas X dihapus (elemen digeser), np berkurang 1,
-       status kamarnya kembali "Tersedia". Ditolak jika tidak ditemukan.
+	status kamarnya kembali "Tersedia". Ditolak jika tidak ditemukan.
 */
 func hapusPenghuni(P *tabPenghuni, np *int, T *tabKamar, nk int) {
 	var id string
@@ -508,12 +434,12 @@ func hapusPenghuni(P *tabPenghuni, np *int, T *tabKamar, nk int) {
 }
 
 // ============================================================
-// Searching 
+// Searching
 // ============================================================
 
 /*
- I.S.: T terdefinisi berisi nKamar data kamar (terurut menaik berdasarkan nomor)
- F.S.: mengembalikan indeks kamar dengan nomor X menggunakan Binary Search, atau -1 jika tidak ditemukan
+I.S.: T terdefinisi berisi nKamar data kamar (terurut menaik berdasarkan nomor)
+F.S.: mengembalikan indeks kamar dengan nomor X menggunakan Binary Search, atau -1 jika tidak ditemukan
 */
 func binSearchKamar(T tabKamar, nKamar int, X string) int {
 	var kiri, kanan, tengah, found int
@@ -535,8 +461,8 @@ func binSearchKamar(T tabKamar, nKamar int, X string) int {
 }
 
 /*
- I.S.: P terdefinisi berisi nPenghuni data penghuni (terurut menaik berdasarkan identitas)
- F.S.: mengembalikan indeks penghuni dengan identitas X menggunakan Binary Search, atau -1 jika tidak ditemukan
+I.S.: P terdefinisi berisi nPenghuni data penghuni (terurut menaik berdasarkan identitas)
+F.S.: mengembalikan indeks penghuni dengan identitas X menggunakan Binary Search, atau -1 jika tidak ditemukan
 */
 func binSearchPenghuni(P tabPenghuni, nPenghuni int, X string) int {
 	var kiri, kanan, tengah, found int
@@ -558,8 +484,8 @@ func binSearchPenghuni(P tabPenghuni, nPenghuni int, X string) int {
 }
 
 /*
- I.S.: T terdefinisi berisi nKamar data kamar
- F.S.: hasil berisi salinan T[0..nKamar-1]
+I.S.: T terdefinisi berisi nKamar data kamar
+F.S.: hasil berisi salinan T[0..nKamar-1]
 */
 func salinKamar(T tabKamar, nKamar int) tabKamar {
 	var hasil tabKamar
@@ -571,8 +497,8 @@ func salinKamar(T tabKamar, nKamar int) tabKamar {
 }
 
 /*
- I.S.: P terdefinisi berisi nPenghuni data penghuni
- F.S.: hasil berisi salinan P[0..nPenghuni-1]
+I.S.: P terdefinisi berisi nPenghuni data penghuni
+F.S.: hasil berisi salinan P[0..nPenghuni-1]
 */
 func salinPenghuni(P tabPenghuni, nPenghuni int) tabPenghuni {
 	var hasil tabPenghuni
@@ -584,8 +510,8 @@ func salinPenghuni(P tabPenghuni, nPenghuni int) tabPenghuni {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: T[0..nKamar-1] terurut menaik berdasarkan nomor kamar (Insertion Sort)
+I.S.: T berisi nKamar data kamar
+F.S.: T[0..nKamar-1] terurut menaik berdasarkan nomor kamar (Insertion Sort)
 */
 func urutkanKamarByNomor(T *tabKamar, nKamar int) {
 	var i, j int
@@ -602,8 +528,8 @@ func urutkanKamarByNomor(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: P berisi nPenghuni data penghuni
- F.S.: P[0..nPenghuni-1] terurut menaik berdasarkan identitas/NIK (Insertion Sort)
+I.S.: P berisi nPenghuni data penghuni
+F.S.: P[0..nPenghuni-1] terurut menaik berdasarkan identitas/NIK (Insertion Sort)
 */
 func urutkanPenghuniByIdentitas(P *tabPenghuni, nPenghuni int) {
 	var i, j int
@@ -620,54 +546,8 @@ func urutkanPenghuniByIdentitas(P *tabPenghuni, nPenghuni int) {
 }
 
 /*
-I.S.: k berisi data Kamar yang valid
-F.S.: Detail kamar ditampilkan dalam format kartu/tabel rapi dengan warna ANSI status
-*/
-func tampilDetailKamar(k Kamar) {
-	var w string
-	const garis = "+--------------------+------------------------------------------+"
-
-	w = "\033[31m" // merah = Terisi
-	if k.status == "Tersedia" {
-		w = "\033[32m" // hijau
-	} else if k.status == "Dipesan" {
-		w = "\033[33m" // kuning
-	}
-
-	fmt.Println()
-	fmt.Println("              === DETAIL KAMAR DITEMUKAN ===")
-	fmt.Println(garis)
-	fmt.Printf("| %-18s | %-40s |\n", "Nomor Kamar", k.nomor)
-	fmt.Printf("| %-18s | %-40s |\n", "Tipe", k.tipe)
-	fmt.Printf("| %-18s | Rp %-37d |\n", "Harga / Bulan", k.harga)
-	fmt.Printf("| %-18s | %-40s |\n", "Fasilitas", k.fasilitas)
-	fmt.Printf("| %-18s | %s%-40s\033[0m |\n", "Status", w, k.status)
-	fmt.Println(garis)
-}
-
-/*I.S.: p berisi data Penghuni yang valid
-F.S.: Detail penghuni ditampilkan dalam format tabel rapi
-*/
-func tampilDetailPenghuni(p Penghuni) {
-	const garis = "+--------------------+------------------------------------------+"
-
-	fmt.Println()
-	fmt.Println("            === DETAIL PENGHUNI DITEMUKAN ===")
-	fmt.Println(garis)
-	fmt.Printf("| %-18s | %-40s |\n", "Nama", p.nama)
-	fmt.Printf("| %-18s | %-40s |\n", "Identitas (NIK)", p.identitas)
-	fmt.Printf("| %-18s | %-40s |\n", "Telepon", p.telepon)
-	fmt.Printf("| %-18s | %-40s |\n", "Alamat", p.alamat)
-	fmt.Printf("| %-18s | %-40s |\n", "Nomor Kamar", p.nomorKamar)
-	fmt.Printf("| %-18s | %02d/%02d/%04d                               |\n",
-		"Tanggal Masuk", p.tglMasuk.hari, p.tglMasuk.bulan, p.tglMasuk.tahun)
-	fmt.Printf("| %-18s | %-40s |\n", "Lama Menginap", fmt.Sprintf("%d bulan", p.lama))
-	fmt.Printf("| %-18s | Rp %-37d |\n", "Total Biaya", p.total)
-	fmt.Println(garis)
-}
-/*
- I.S.: T berisi nk data kamar, P berisi np data penghuni
- F.S.: Pengguna dapat mencari kamar/penghuni dengan Sequential atau Binary Search
+I.S.: T berisi nk data kamar, P berisi np data penghuni
+F.S.: Pengguna dapat mencari kamar/penghuni dengan Sequential atau Binary Search
 */
 func cari(T tabKamar, nk int, P tabPenghuni, np int) {
 	var jenis, metode, lanjut int
@@ -766,9 +646,10 @@ func cari(T tabKamar, nk int, P tabPenghuni, np int) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: T terurut berdasarkan harga, membesar jika naik = true (ascending),
-       mengecil jika naik = false (descending). Menggunakan Selection Sort.
+I.S.: T berisi nKamar data kamar
+F.S.: T terurut berdasarkan harga, membesar jika naik = true (ascending),
+
+	mengecil jika naik = false (descending). Menggunakan Selection Sort.
 */
 func selectionSortKamar(T *tabKamar, nKamar int, naik bool) {
 	var t Kamar
@@ -789,11 +670,11 @@ func selectionSortKamar(T *tabKamar, nKamar int, naik bool) {
 	}
 }
 
-
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: T terurut berdasarkan nomor kamar, membesar jika naik = true (ascending),
-       mengecil jika naik = false (descending). Menggunakan Insertion Sort.
+I.S.: T berisi nKamar data kamar
+F.S.: T terurut berdasarkan nomor kamar, membesar jika naik = true (ascending),
+
+	mengecil jika naik = false (descending). Menggunakan Insertion Sort.
 */
 func insertionSortKamarByNomor(T *tabKamar, nKamar int, naik bool) {
 	var temp Kamar
@@ -812,9 +693,10 @@ func insertionSortKamarByNomor(T *tabKamar, nKamar int, naik bool) {
 }
 
 /*
- I.S.: T berisi nKamar data kamar
- F.S.: T terurut sesuai pilihan algoritma (Selection/Insertion) dan arah (naik/turun),
-       lalu ditampilkan dalam tabel.
+I.S.: T berisi nKamar data kamar
+F.S.: T terurut sesuai pilihan algoritma (Selection/Insertion) dan arah (naik/turun),
+
+	lalu ditampilkan dalam tabel.
 */
 func urutkan(T *tabKamar, nKamar int) {
 	var algo, arah int
@@ -847,8 +729,8 @@ func urutkan(T *tabKamar, nKamar int) {
 }
 
 /*
- I.S.: T berisi nk data kamar, P berisi np data penghuni
- F.S.: Menampilkan laporan keterisian kamar dan estimasi pendapatan
+I.S.: T berisi nk data kamar, P berisi np data penghuni
+F.S.: Menampilkan laporan keterisian kamar dan estimasi pendapatan
 */
 func laporan(T tabKamar, nk int, P tabPenghuni, np int) {
 	var i int
@@ -893,67 +775,256 @@ func laporan(T tabKamar, nk int, P tabPenghuni, np int) {
 	}
 
 	fmt.Println("---------------------------------------------")
-	fmt.Printf("Pendapatan per Bulan : Rp %d\n", pendapatanBulanan)
-	fmt.Printf("Total Nilai Kontrak  : Rp %d\n", totalKontrak)
+	fmt.Printf("Pendapatan per Bulan : %s\n", rupiah(pendapatanBulanan))
+	fmt.Printf("Total Nilai Kontrak  : %s\n", rupiah(totalKontrak))
 	fmt.Println("=============================================")
 }
-/*
- I.S.: P terdefinisi berisi nPenghuni data penghuni
- F.S.: Tabel data penghuni ditampilkan
-*/
-func tampilTabelPenghuni(P tabPenghuni, nPenghuni int) {
-	var i int
-	const garis = "+-----+----------------+--------------+--------------+--------------+--------+--------------+------+--------------+"
 
-	fmt.Println()
-	fmt.Println("                              === DAFTAR PENGHUNI KOS ===")
-	fmt.Println(garis)
-	fmt.Printf("| %-3s | %-14s | %-12s | %-12s | %-12s | %-6s | %-12s | %4s | %12s |\n",
-		"No", "Nama", "Identitas", "Telepon", "Alamat", "Kamar", "Tgl Masuk", "Lama", "Total (Rp)")
-	fmt.Println(garis)
+// ============================================================
+// WARNA (kode ANSI)
+// ============================================================
+const (
+	RESET  = "\033[0m"
+	TEBAL  = "\033[1m"
+	MERAH  = "\033[31m"
+	HIJAU  = "\033[32m"
+	KUNING = "\033[33m"
+	CYAN   = "\033[36m"
+)
+
+// ============================================================
+// FUNGSI BANTU TAMPILAN
+// ============================================================
+
+// mengembalikan warna sesuai status kamar
+func warnaStatus(status string) string {
+	if status == "Tersedia" {
+		return HIJAU
+	} else if status == "Dipesan" {
+		return KUNING
+	}
+	return MERAH
+}
+
+// memotong teks yang lebih panjang dari n karakter agar tabel tidak bergeser
+func potong(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n-2]) + ".."
+}
+
+// mengubah 1350000 menjadi "Rp 1.350.000" (x >= 0)
+func rupiah(x int) string {
+	s := fmt.Sprint(x)
+	hasil := ""
+	for i := 0; i < len(s); i++ {
+		if i > 0 && (len(s)-i)%3 == 0 {
+			hasil += "."
+		}
+		hasil += string(s[i])
+	}
+	return "Rp " + hasil
+}
+
+// mencetak garis tabel sesuai lebar tiap kolom
+func garisTabel(lebar ...int) {
+	fmt.Print(CYAN + "+")
+	for _, l := range lebar {
+		for i := 0; i < l+2; i++ {
+			fmt.Print("-")
+		}
+		fmt.Print("+")
+	}
+	fmt.Println(RESET)
+}
+
+// mencetak judul di tengah area selebar "lebar"
+func judul(teks string, lebar int) {
+	fmt.Printf("\n%*s%s%s%s\n", (lebar-len(teks))/2, "", TEBAL+CYAN, teks, RESET)
+}
+
+// ============================================================
+// TABEL KAMAR
+// ============================================================
+func tampilTabelKamar(T tabKamar, nKamar int) {
+	const baris = "| %3s | %-6s | %-10s | %12s | %-24s | %s%-10s%s |\n"
+	garis := func() { garisTabel(3, 6, 10, 12, 24, 10) }
+
+	judul("=== DAFTAR KAMAR KOS ===", 84)
+	garis()
+	fmt.Printf(baris, "No", "Nomor", "Tipe", "Harga/Bln", "Fasilitas", TEBAL, "Status", RESET)
+	garis()
+
+	if nKamar == 0 {
+		fmt.Printf("| %-80s |\n", "Belum ada data kamar.")
+	}
+	for i := 0; i < nKamar; i++ {
+		k := T[i]
+		fmt.Printf(baris, fmt.Sprint(i+1), potong(k.nomor, 6), potong(k.tipe, 10),
+			rupiah(k.harga), potong(k.fasilitas, 24), warnaStatus(k.status), k.status, RESET)
+	}
+
+	garis()
+	fmt.Printf("Total kamar tercatat: %d\n", nKamar)
+}
+
+// ============================================================
+// TABEL PENGHUNI
+// ============================================================
+func tampilTabelPenghuni(P tabPenghuni, nPenghuni int) {
+	const baris = "| %3s | %-14s | %-12s | %-13s | %-12s | %-5s | %-10s | %6s | %14s |\n"
+	garis := func() { garisTabel(3, 14, 12, 13, 12, 5, 10, 6, 14) }
+
+	judul("=== DAFTAR PENGHUNI KOS ===", 117)
+	garis()
+	fmt.Printf(baris, "No", "Nama", "Identitas", "Telepon", "Alamat", "Kamar", "Tgl Masuk", "Lama", "Total")
+	garis()
 
 	if nPenghuni == 0 {
-		fmt.Printf("| %-109s |\n", "Belum ada data penghuni.")
-	} else {
-		for i = 0; i < nPenghuni; i++ {
-			fmt.Printf("| %-3d | %-14s | %-12s | %-12s | %-12s | %-6s | %02d/%02d/%04d | %4d | %12d |\n",
-				i+1,
-				P[i].nama,
-				P[i].identitas,
-				P[i].telepon,
-				P[i].alamat,
-				P[i].nomorKamar,
-				P[i].tglMasuk.hari,
-				P[i].tglMasuk.bulan,
-				P[i].tglMasuk.tahun,
-				P[i].lama,
-				P[i].total,
-			)
+		fmt.Printf("| %-113s |\n", "Belum ada data penghuni.")
+	}
+	for i := 0; i < nPenghuni; i++ {
+		p := P[i]
+		tgl := fmt.Sprintf("%02d/%02d/%04d", p.tglMasuk.hari, p.tglMasuk.bulan, p.tglMasuk.tahun)
+		fmt.Printf(baris, fmt.Sprint(i+1), potong(p.nama, 14), potong(p.identitas, 12),
+			potong(p.telepon, 13), potong(p.alamat, 12), potong(p.nomorKamar, 5), tgl,
+			fmt.Sprintf("%d bln", p.lama), rupiah(p.total))
+	}
+
+	garis()
+	fmt.Printf("Total penghuni aktif: %d\n", nPenghuni)
+}
+
+// ============================================================
+// KARTU DETAIL
+// ============================================================
+func barisDetail(label, isi, warna string) {
+	fmt.Printf("| %-16s | %s%-36s%s |\n", label, warna, potong(isi, 36), RESET)
+}
+
+func tampilDetailKamar(k Kamar) {
+	judul("=== DETAIL KAMAR ===", 59)
+	garisTabel(16, 36)
+	barisDetail("Nomor Kamar", k.nomor, "")
+	barisDetail("Tipe", k.tipe, "")
+	barisDetail("Harga / Bulan", rupiah(k.harga), "")
+	barisDetail("Fasilitas", k.fasilitas, "")
+	barisDetail("Status", k.status, warnaStatus(k.status))
+	garisTabel(16, 36)
+}
+
+func tampilDetailPenghuni(p Penghuni) {
+	judul("=== DETAIL PENGHUNI ===", 59)
+	garisTabel(16, 36)
+	barisDetail("Nama", p.nama, "")
+	barisDetail("Identitas (NIK)", p.identitas, "")
+	barisDetail("Telepon", p.telepon, "")
+	barisDetail("Alamat", p.alamat, "")
+	barisDetail("Nomor Kamar", p.nomorKamar, "")
+	barisDetail("Tanggal Masuk", fmt.Sprintf("%02d/%02d/%04d",
+		p.tglMasuk.hari, p.tglMasuk.bulan, p.tglMasuk.tahun), "")
+	barisDetail("Lama Menginap", fmt.Sprintf("%d bulan", p.lama), "")
+	barisDetail("Total Biaya", rupiah(p.total), HIJAU)
+	garisTabel(16, 36)
+}
+
+// ============================================================
+// UBAH PENGHUNI
+// ============================================================
+
+// mengembalikan nilai lama jika pengguna mengetik "-"
+func bacaBaru(label, lama string) string {
+	s := bacaTeks(fmt.Sprintf("%-8s [%s] : ", label, lama))
+	if s == "-" {
+		return lama
+	}
+	return s
+}
+
+/*
+I.S.: P berisi np data penghuni, T berisi nk data kamar
+F.S.: nama, telepon, alamat, dan lama penghuni diperbarui jika pengguna
+
+	mengonfirmasi; total dihitung ulang. Jika batal, data tetap.
+*/
+func ubahPenghuni(P *tabPenghuni, np int, T tabKamar, nk int) {
+	if np == 0 {
+		fmt.Println(KUNING + "Belum ada data penghuni." + RESET)
+		return
+	}
+
+	tampilTabelPenghuni(*P, np)
+
+	id := bacaTeks("\nNIK penghuni yang diubah (0 = batal) : ")
+	if id == "0" {
+		fmt.Println("Perubahan dibatalkan.")
+		return
+	}
+	idx := seqSearchPenghuni(*P, np, id)
+	if idx == -1 {
+		fmt.Println(MERAH+"Penghuni dengan identitas", id, "tidak ditemukan."+RESET)
+		return
+	}
+
+	// perubahan disimpan di salinan dulu
+	baru := P[idx]
+	tampilDetailPenghuni(baru)
+	fmt.Println(KUNING + "Ketik - untuk mempertahankan data lama." + RESET)
+
+	baru.nama = bacaBaru("Nama", baru.nama)
+	baru.telepon = bacaBaru("Telepon", baru.telepon)
+	baru.alamat = bacaBaru("Alamat", baru.alamat)
+	lama := bacaAngka(fmt.Sprintf("Lama dalam bulan [%d], 0 = tetap : ", baru.lama), 0, 60)
+	if lama != 0 {
+		baru.lama = lama
+		idxK := seqSearchKamar(T, nk, baru.nomorKamar)
+		if idxK != -1 {
+			baru.total = T[idxK].harga * lama
 		}
 	}
 
-	fmt.Println(garis)
-	fmt.Printf("Total penghuni aktif: %d\n", nPenghuni)
+	if baru == P[idx] {
+		fmt.Println("Tidak ada data yang berubah.")
+		return
+	}
+
+	tampilDetailPenghuni(baru)
+	if bacaAngka("Simpan perubahan? (1 = ya, 0 = tidak) : ", 0, 1) == 0 {
+		fmt.Println("Perubahan dibatalkan.")
+		return
+	}
+
+	P[idx] = baru
+	fmt.Println(HIJAU+"Data penghuni", id, "berhasil diubah."+RESET)
 }
 
 // ============================================================
 // MENU
 // ============================================================
 func tampilMenu() {
-	fmt.Println("+=================================================+")
-	fmt.Printf("|%12s\033[36m%-37s\033[0m|\n", "", "SISTEM MANAJEMEN KOS")
-	fmt.Println("+=================================================+")
+	garis := CYAN + "+=================================================+" + RESET
+	fmt.Println(garis)
+	fmt.Printf("|%14s%s%-35s%s|\n", "", TEBAL+CYAN, "SISTEM MANAJEMEN KOS", RESET)
+	fmt.Println(garis)
 	fmt.Printf("| %-24s %-22s |\n", "1. Tambah Kamar", "7. Check-out Penghuni")
 	fmt.Printf("| %-24s %-22s |\n", "2. Ubah Kamar", "8. Cari Data")
 	fmt.Printf("| %-24s %-22s |\n", "3. Hapus Kamar", "9. Urutkan Kamar")
 	fmt.Printf("| %-24s %-22s |\n", "4. Pesan/Batal Pesan", "10. Tampilkan Data")
 	fmt.Printf("| %-24s %-22s |\n", "5. Check-in Penghuni", "11. Laporan")
 	fmt.Printf("| %-24s %-22s |\n", "6. Ubah Penghuni", "0. Keluar")
-	fmt.Println("+=================================================+")
+	fmt.Println(garis)
 }
+
 // ============================================================
 // MAIN
 // ============================================================
+
+// menahan layar sampai pengguna siap kembali ke menu
+func tunggu() {
+	bacaTeks("\nKetik 0 lalu Enter untuk kembali ke menu: ")
+}
 
 func main() {
 	var K tabKamar
@@ -970,7 +1041,7 @@ func main() {
 	for pilih != 0 {
 		fmt.Println()
 		tampilMenu()
-		pilih = bacaAngka("Pilih menu: ", 0, 10)
+		pilih = bacaAngka("Pilih menu: ", 0, 11)
 
 		switch pilih {
 		case 1:
@@ -990,12 +1061,15 @@ func main() {
 		case 8:
 			cari(K, nk, P, np)
 		case 9:
-			urutkan(&K, nk)              // ← UNCOMMENT
+			urutkan(&K, nk) // ← UNCOMMENT
+			tunggu() // func agar tidak langsung menampilkan tabel menu
 		case 10:
 			tampilTabelKamar(K, nk)
 			tampilTabelPenghuni(P, np)
+			tunggu() // func agar tidak langsung menampilkan tabel menu
 		case 11:
-			laporan(K, nk, P, np)        // ← TAMBAH BARU
+			laporan(K, nk, P, np) // ← TAMBAH BARU
+			tunggu() // func agar tidak langsung menampilkan tabel menu
 		case 0:
 			fmt.Println("Terima kasih.")
 		default:
